@@ -1,88 +1,212 @@
-# E-Commerce Product API
+# E-Commerce Product Catalog API
 
-A comprehensive REST API for managing an e-commerce product catalog with advanced search, filtering, and pagination capabilities.
+A REST API for managing products in an e-commerce store. It's built with Spring Boot and gives you everything you need to manage a product catalog - searching, filtering, pagination, the whole deal.
 
-## 📋 Project Overview
+## What does it do?
 
-This is a Spring Boot application that provides a complete REST API for product catalog management. It includes:
-- Full CRUD operations (Create, Read, Update, Delete)
-- Advanced search and filtering capabilities
-- Pagination support
-- Comprehensive error handling with appropriate HTTP status codes
-- Pre-loaded sample data with 10+ products
+- Add, update, delete, and retrieve products
+- Filter by category, price range, availability
+- Search across products by keyword
+- Paginate results for large catalogs
+- Proper error handling with meaningful HTTP status codes
 
-## 🏗️ Project Structure
+## Requirements
 
-```
-ProductAPI/
-├── src/main/java/com/product/
-│   ├── ProductApplication.java          # Main Spring Boot entry point
-│   ├── controller/
-│   │   └── ProductController.java       # REST API endpoints
-│   └── model/
-│       └── Product.java                 # Product entity model
-├── src/main/resources/
-│   └── application.properties            # Spring Boot configuration
-├── pom.xml                              # Maven build configuration
-├── TESTING_GUIDE.md                     # Comprehensive testing documentation
-└── README.md                            # This file
-```
+You'll need Java 21+ and Maven 3.6+. That's pretty standard stuff.
 
-## 📦 Dependencies
+## Building & Running
 
-- **Spring Boot 3.2.0**
-- **Java 21**
-- **Spring Boot Starter Web** - REST API support
-- **Lombok** - Automatic getters/setters
-- **Maven** - Build automation
+First, build it:
 
-## 🛠️ Building and Running
-
-### Prerequisites
-- Java JDK 21 or higher
-- Maven 3.6 or higher
-
-### Build the Project
 ```bash
 cd ProductAPI
 mvn clean install
 ```
 
-### Run the Application
+Then run it:
+
 ```bash
 mvn spring-boot:run
 ```
 
-The API will start at: `http://localhost:8080/api/products`
+That's it. The API will be available at `http://localhost:8080`
 
-### Check Application Status
-Once running, you should see:
+## Project Layout
+
+Nothing fancy here - just a standard Spring Boot structure:
+
 ```
-===============================================
-Product API is running!
-Access the API at: http://localhost:8080/api/products
-===============================================
+ProductAPI/
+├── src/main/java/com/product/
+│   ├── ProductApplication.java       # Main entry point
+│   ├── controller/
+│   │   └── ProductController.java    # All the REST endpoints
+│   └── model/
+│       └── Product.java              # The product object
+├── src/main/resources/
+│   └── application.properties        # Configuration
+└── pom.xml                           # Dependencies
 ```
 
-## 📊 Data Model
+## What makes a Product?
 
-### Product Class
+```
+id              - Auto-generated identifier
+name            - Product name
+description     - What it does
+category        - What category it's in
+price           - How much it costs
+stock           - How many we have
+rating          - 0-5 star rating
+```
 
-```java
+## Using the API
+
+### Get all products
+```
+GET /api/products
+```
+
+Returns everything. Add `?page=0&limit=10` if you want pagination.
+
+### Get one product
+```
+GET /api/products/{id}
+```
+
+### Create a product
+```
+POST /api/products
+Content-Type: application/json
+
 {
-  "productId": Long,           // Unique identifier
-  "name": String,             // Product name
-  "description": String,      // Detailed description
-  "price": Double,            // Price in USD
-  "category": String,         // Product category
-  "stockQuantity": int,       // Available stock count
-  "brand": String             // Product brand
+  "name": "Laptop",
+  "description": "A powerful laptop",
+  "category": "Electronics",
+  "price": 999.99,
+  "stock": 15,
+  "rating": 4.5
 }
 ```
 
-## 🔌 API Endpoints
+### Update a product
+```
+PUT /api/products/{id}
+Content-Type: application/json
 
-### 1. Get All Products (with Pagination)
+{
+  "name": "Updated name",
+  "description": "Updated description",
+  "category": "Electronics",
+  "price": 1099.99,
+  "stock": 10,
+  "rating": 4.7
+}
+```
+
+### Delete a product
+```
+DELETE /api/products/{id}
+```
+
+### Search by category
+```
+GET /api/products/category/Electronics
+```
+
+### Filter by price
+```
+GET /api/products/price-range?min=50&max=500
+```
+
+### Get in-stock items
+```
+GET /api/products/in-stock
+```
+
+### Search by keyword
+```
+GET /api/products/search?keyword=laptop
+```
+
+## Real-world Examples
+
+Add a laptop to the catalog:
+```bash
+curl -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "MacBook Pro",
+    "description": "High-end laptop for developers",
+    "category": "Computers",
+    "price": 1499.00,
+    "stock": 25,
+    "rating": 4.8
+  }'
+```
+
+List everything:
+```bash
+curl http://localhost:8080/api/products
+```
+
+Get product #5:
+```bash
+curl http://localhost:8080/api/products/5
+```
+
+Find electronics under $300:
+```bash
+curl "http://localhost:8080/api/products/category/Electronics" \
+  | grep -i price
+```
+
+Or use filters:
+```bash
+curl "http://localhost:8080/api/products/price-range?min=0&max=300"
+```
+
+## Settings
+
+The app runs on port 8080 by default. To change it, edit `application.properties`:
+
+```properties
+server.port=8081
+```
+
+## Testing
+
+Use Postman, cURL, or write JUnit tests. All work fine.
+
+## Things to know
+
+- All data is in-memory, so it disappears when you restart
+- You need valid product data - the API validates it
+- Prices should be positive numbers
+- Stock quantity must be >= 0
+- Ratings are 0-5
+
+## Running in production
+
+Build a JAR:
+
+```bash
+mvn clean package
+```
+
+Run it:
+
+```bash
+java -jar target/product-api-1.0.0.jar
+```
+
+## Help!
+
+If it breaks:
+1. Check the console output first
+2. Look at the ProductController code
+3. Make sure Java and Maven are installed correctly
+4. Check the port isn't already in use
 ```
 GET /api/products?page=0&limit=10
 ```
@@ -286,7 +410,7 @@ Removes a product from the catalog.
 
 ---
 
-## 📝 Sample Products (Pre-loaded)
+## Sample Products (Pre-loaded)
 
 The application initializes with 10 diverse products:
 
@@ -305,21 +429,21 @@ The application initializes with 10 diverse products:
 
 ---
 
-## ✅ Testing
+## Testing
 
 Comprehensive testing guide available in `TESTING_GUIDE.md`.
 
 **Test Coverage:**
-- ✅ All 11 endpoints
-- ✅ All search/filter functionalities
-- ✅ Pagination with various parameters
-- ✅ Error handling (404, 400)
-- ✅ CRUD operations
-- ✅ Edge cases (empty results, invalid inputs)
+- All 11 endpoints
+- All search/filter functionalities
+- Pagination with various parameters
+- Error handling (404, 400)
+- CRUD operations
+- Edge cases (empty results, invalid inputs)
 
 ---
 
-## 🔍 HTTP Status Codes Used
+## HTTP Status Codes Used
 
 | Code | Status | Usage |
 |------|--------|-------|
@@ -331,7 +455,7 @@ Comprehensive testing guide available in `TESTING_GUIDE.md`.
 
 ---
 
-## 🚀 Example Requests (using cURL)
+## Example Requests (using cURL)
 
 ### Get all products
 ```bash
@@ -394,7 +518,7 @@ curl -X DELETE http://localhost:8080/api/products/10
 
 ---
 
-## 📚 Technology Stack
+## Technology Stack
 
 - **Framework:** Spring Boot 3.2.0
 - **Language:** Java 21
@@ -404,7 +528,7 @@ curl -X DELETE http://localhost:8080/api/products/10
 
 ---
 
-## 🔧 Configuration
+## Configuration
 
 ### application.properties
 
@@ -419,7 +543,7 @@ Modify `server.port` to run on a different port if needed.
 
 ---
 
-## 📖 Documentation Files
+## Documentation Files
 
 1. **README.md** - Project overview and API documentation (this file)
 2. **TESTING_GUIDE.md** - Detailed testing instructions with examples
@@ -427,7 +551,7 @@ Modify `server.port` to run on a different port if needed.
 
 ---
 
-## 🎓 How the API Works
+## How the API Works
 
 1. **In-Memory Storage:** Products are stored in an ArrayList (no database required)
 2. **Auto-Increment IDs:** New products get auto-incremented IDs starting from 11
@@ -438,7 +562,7 @@ Modify `server.port` to run on a different port if needed.
 
 ---
 
-## 🔄 Future Enhancements
+## Future Enhancements
 
 - Database integration (SQL/NoSQL)
 - Authentication and authorization
@@ -451,7 +575,7 @@ Modify `server.port` to run on a different port if needed.
 
 ---
 
-## 📞 Support
+## Support
 
 For issues or questions, refer to:
 - TESTING_GUIDE.md for test examples

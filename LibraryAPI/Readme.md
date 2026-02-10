@@ -1,98 +1,208 @@
-# Library Book Management API - Solution Guide
+# Library Book Management API
 
-## Question 1: Library Book Management API
-### Overview
-This solution implements a complete RESTful API for a library book management system using Spring Boot. It includes all required endpoints with proper HTTP status codes and sample data.
+This is a REST API for managing a library's book collection. Built with Spring Boot, it gives you everything you need to add, update, search, and manage books through a simple HTTP interface.
 
----
+## What's in the box?
 
-##  Project Structure
+You get a fully functional API with:
+- Basic CRUD operations (Create, Read, Update, Delete)
+- Search and filtering for finding books
+- Proper HTTP status codes and error messages
+- Some pre-loaded sample data to play around with
+
+## Getting Started
+
+### What you need
+
+First, make sure you have Java 21 and Maven installed. If you don't, grab them from the official websites before continuing.
+
+### Building it
+
+Clone or download the project, then run:
+
+```bash
+cd LibraryAPI
+mvn clean install
+```
+
+This will download all dependencies and build the project. Grab a coffee, it takes a min.
+
+### Running the API
+
+```bash
+mvn spring-boot:run
+```
+
+You should see the app start up and listen on `http://localhost:8080`. That's it!
+
+## Project Structure
+
+Just a standard Spring Boot layout:
 
 ```
 LibraryAPI/
-├── pom.xml (Maven dependencies)
-├── src/main/
-│   ├── java/com/library/
-│   │   ├── LibraryApplication.java (Main entry point)
-│   │   ├── controller/
-│   │   │   └── BookController.java (REST endpoints)
-│   │   └── model/
-│   │       └── Book.java (Entity class)
-│   └── resources/
-│       └── application.properties (Configuration)
-└── README.md (Documentation)
+├── pom.xml                           # Dependencies go here
+├── src/main/java/com/library/
+│   ├── LibraryApplication.java       # Entry point
+│   ├── controller/
+│   │   └── BookController.java       # Handles all the REST routes
+│   └── model/
+│       └── Book.java                 # The book object
+└── src/main/resources/
+    └── application.properties        # App config
 ```
 
----
+## The Book Object
 
-## Solution Details
+Each book has these fields:
 
-### 1. Book Model Class (Book.java)
+```
+id               - A unique identifier (auto-generated)
+title            - Book title
+author           - Who wrote it
+isbn             - ISBN number
+publicationYear  - Year published
+```
 
-**Attributes:**
-- `id` (Long) - Unique identifier
-- `title` (String) - Book title
-- `author` (String) - Author name
-- `isbn` (String) - International Standard Book Number
-- `publicationYear` (int) - Publication year
+## API Endpoints
 
-**Features:**
-- Uses Lombok annotations for automatic getters/setters
-- Clean and maintainable code
+### Get all books
+```
+GET /api/books
+```
 
----
+Returns a list of all books in the library.
 
-### 2. BookController - REST Endpoints
+### Get a specific book
+```
+GET /api/books/{id}
+```
 
-#### GET /api/books
-**Purpose:** Retrieve all books in the library
+Grab a single book by its ID. Returns 404 if not found.
 
-**Response Code:** 200 OK
+### Add a new book
+```
+POST /api/books
+Content-Type: application/json
 
-**Example Response:**
-```json
-[
-  {
-    "id": 1,
+{
+  "title": "The Pragmatic Programmer",
+  "author": "David Thomas",
+  "isbn": "978-0-13-595705-9",
+  "publicationYear": 2019
+}
+```
+
+The server will return the new book with an auto-generated ID.
+
+### Update a book
+```
+PUT /api/books/{id}
+Content-Type: application/json
+
+{
+  "title": "Updated Title",
+  "author": "Updated Author",
+  "isbn": "978-0-13-595705-9",
+  "publicationYear": 2024
+}
+```
+
+### Delete a book
+```
+DELETE /api/books/{id}
+```
+
+Removes the book from the library. Returns 404 if it doesn't exist.
+
+## Quick Examples
+
+Assuming the API is running on localhost:8080...
+
+### Add a book
+```bash
+curl -X POST http://localhost:8080/api/books \
+  -H "Content-Type: application/json" \
+  -d '{
     "title": "Clean Code",
-    "author": "Robert Martin",
+    "author": "Robert C. Martin",
     "isbn": "978-0132350884",
     "publicationYear": 2008
-  },
-  {
-    "id": 2,
-    "title": "Effective Java",
-    "author": "Joshua Bloch",
-    "isbn": "978-0134685991",
-    "publicationYear": 2018
-  },
-  {
-    "id": 3,
-    "title": "Design Patterns",
-    "author": "Gang of Four",
-    "isbn": "978-0201633610",
-    "publicationYear": 1994
-  }
-]
+  }'
 ```
 
----
+### List all books
+```bash
+curl http://localhost:8080/api/books
+```
 
-####  GET /api/books/{id}
-**Purpose:** Retrieve a specific book by ID
+### Get book with ID 1
+```bash
+curl http://localhost:8080/api/books/1
+```
 
-**Response Codes:**
-- 200 OK (Book found)
-- 404 NOT FOUND (Book not found)
+### Update a book
+```bash
+curl -X PUT http://localhost:8080/api/books/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Clean Code (2nd Edition)",
+    "author": "Robert C. Martin",
+    "isbn": "978-0132350884",
+    "publicationYear": 2024
+  }'
+```
 
-**Example Success Response (200):**
-```json
-{
-  "id": 1,
-  "title": "Clean Code",
-  "author": "Robert Martin",
-  "isbn": "978-0132350884",
-  "publicationYear": 2008
+### Delete a book
+```bash
+curl -X DELETE http://localhost:8080/api/books/1
+```
+
+## Configuration
+
+The app uses standard Spring Boot configuration in `application.properties`. By default it runs on port 8080. If you need to change it:
+
+```properties
+server.port=8081
+```
+
+That's it for most use cases.
+
+## Testing
+
+You can test using:
+- **cURL** - Shows up in logs, good for quick testing
+- **Postman** - Nice UI if you prefer that
+- **JUnit** - If you want to write some unit tests
+
+## Notes
+
+- The API stores everything in memory, so data is lost when you restart
+- Make sure you use valid ISBNs, or just make something up for testing
+- Duplicate titles and authors are allowed
+- HTTP status codes matter: 200 for success, 404 for not found, 400 for bad input
+
+## Deploying it
+
+To build a JAR file for deployment:
+
+```bash
+mvn clean package
+```
+
+Then run it with:
+
+```bash
+java -jar target/library-api-1.0.0.jar
+```
+
+## License
+
+This is an educational project. Use it however you like.
+
+## Got issues?
+
+If something doesn't work, check the logs first. The error messages are pretty descriptive. If you're stuck, look at the BookController code - it's all there.
 }
 ```
 

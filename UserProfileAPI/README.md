@@ -1,536 +1,277 @@
 # User Profile Management API
 
-A comprehensive REST API for managing user profiles with advanced search capabilities and consistent response wrapping.
+An API for managing user profiles with search, activation/deactivation, and some nice organizational features. Built with Spring Boot and straightforward JSON responses.
 
-## 📋 Project Overview
+## What it does
 
-This is a Spring Boot application that provides a complete user profile management system with:
-- Full CRUD operations (Create, Read, Update, Delete)
-- Advanced search capabilities (by username, country, age range)
-- User activation/deactivation
-- Consistent API response wrapping with ApiResponse<T> generic wrapper
-- Pre-loaded sample data with 10 diverse user profiles
+- Create and manage user profiles
+- Search users by username, email, country, or age range
+- Activate or deactivate user accounts
+- Update profile information
+- Delete user records
+- All responses wrapped in a clean API response envelope
 
-## 🏗️ Project Structure
+## Before you start
 
-```
-UserProfileAPI/
-├── src/main/java/com/userprofile/
-│   ├── UserProfileApplication.java          # Main Spring Boot entry point
-│   ├── controller/
-│   │   └── UserProfileController.java       # REST API endpoints
-│   ├── model/
-│   │   └── UserProfile.java                 # User profile entity
-│   └── dto/
-│       └── ApiResponse.java                 # Generic response wrapper
-├── src/main/resources/
-│   └── application.properties                # Spring Boot configuration
-├── pom.xml                                  # Maven build configuration
-├── TESTING_GUIDE.md                         # Comprehensive testing documentation
-├── SOLUTION.md                              # Design & implementation details
-├── README.md                                # This file
-└── QUICKSTART.md                            # Quick start guide
-```
+You need:
+- Java 21+
+- Maven 3.6+
 
-## 📦 Dependencies
+That's it.
 
-- **Spring Boot 3.2.0**
-- **Java 21**
-- **Spring Boot Starter Web** - REST API support
-- **Lombok** - Automatic getters/setters
-- **Maven** - Build automation
+## Setting it up
 
-## 🛠️ Building and Running
+Build it:
 
-### Prerequisites
-- Java JDK 21 or higher
-- Maven 3.6 or higher
-
-### Build the Project
 ```bash
 cd UserProfileAPI
 mvn clean install
 ```
 
-### Run the Application
+Run it:
+
 ```bash
 mvn spring-boot:run
 ```
 
-The API will start at: `http://localhost:8080/api/users`
+API starts at `http://localhost:8080/api/users`
 
-## 📊 Data Models
+## How it's organized
 
-### UserProfile Class
+Standard Spring Boot structure with a response wrapper:
 
-```java
+```
+UserProfileAPI/
+├── src/main/java/com/userprofile/
+│   ├── UserProfileApplication.java          # Entry point
+│   ├── controller/
+│   │   └── UserProfileController.java       # API routes
+│   ├── model/
+│   │   └── UserProfile.java                 # User entity
+│   └── dto/
+│       └── ApiResponse.java                 # Response wrapper
+├── src/main/resources/
+│   └── application.properties                # Config
+├── pom.xml                                  # Dependencies
+├── TESTING_GUIDE.md                         # Test docs
+├── SOLUTION.md                              # Design details
+└── README.md                                # This file
+```
+
+## User profiles
+
+A user record looks like this:
+
+```
+userId     - Auto-generated ID
+username   - Their login name (unique)
+email      - Email address
+fullName   - Their full name
+age        - How old they are
+country    - Where they live
+bio        - A short about-me
+active     - Is their account active? (true/false)
+```
+
+## API responses
+
+Everything comes back wrapped:
+
+```json
 {
-  "userId": Long,            // Unique identifier
-  "username": String,        // Username (unique)
-  "email": String,          // Email address
-  "fullName": String,       // Full name
-  "age": int,               // Age of user
-  "country": String,        // Country of residence
-  "bio": String,            // User biography
-  "active": boolean         // Active/inactive status
+  "success": true,
+  "message": "What happened",
+  "data": { /* actual data here */ }
 }
 ```
 
-### ApiResponse<T> Wrapper
+## Using it
 
-```java
-{
-  "success": boolean,        // Success indicator
-  "message": String,        // Response message
-  "data": T                 // Generic data object
-}
-```
-
-## 🔌 API Endpoints
-
-### 1. Get All Users
+### Get all users
 ```
 GET /api/users
 ```
-Returns all user profiles in the system.
 
-**Response Example:**
-```json
-{
-  "success": true,
-  "message": "Total 10 users retrieved successfully",
-  "data": [
-    {
-      "userId": 1,
-      "username": "john_doe",
-      "email": "john@example.com",
-      ...
-    }
-  ]
-}
+### Get one user
+```
+GET /api/users/{id}
 ```
 
----
-
-### 2. Get User by ID
+### Search by username
 ```
-GET /api/users/{userId}
-```
-Returns a specific user profile by ID.
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "User profile retrieved successfully",
-  "data": {
-    "userId": 1,
-    "username": "john_doe",
-    ...
-  }
-}
+GET /api/users/search/username/john_doe
 ```
 
-**Response (404 Not Found):**
-```json
-{
-  "success": false,
-  "message": "User not found with id: 999",
-  "data": null
-}
+### Search by country
+```
+GET /api/users/search/country/USA
 ```
 
----
-
-### 3. Search by Username
+### Search by age range
 ```
-GET /api/users/search/username/{username}
-```
-Searches for a user by username (case-insensitive).
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "User found by username",
-  "data": { ... }
-}
+GET /api/users/search/age-range?minAge=25&maxAge=35
 ```
 
----
-
-### 4. Search by Country
-```
-GET /api/users/search/country/{country}
-```
-Searches for users by country (case-insensitive).
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Found 3 users from USA",
-  "data": [ ... ]
-}
-```
-
----
-
-### 5. Search by Age Range
-```
-GET /api/users/search/age-range?minAge={min}&maxAge={max}
-```
-Searches for users within an age range.
-
-**Query Parameters:**
-- `minAge`: Minimum age (inclusive)
-- `maxAge`: Maximum age (inclusive)
-
-**Response:**
-```json
-{
-  "success": true,
-  "message": "Found 5 users in age range 25-30",
-  "data": [ ... ]
-}
-```
-
----
-
-### 6. Get Active Users
+### Get active users
 ```
 GET /api/users/search/active
 ```
-Returns all active user profiles.
 
----
-
-### 7. Get Inactive Users
+### Get inactive users
 ```
 GET /api/users/search/inactive
 ```
-Returns all inactive user profiles.
 
----
-
-### 8. Create User
+### Create a user
 ```
 POST /api/users
 Content-Type: application/json
 
 {
-  "username": "new_user",
-  "email": "new@example.com",
-  "fullName": "New User",
-  "age": 25,
+  "username": "jane_doc",
+  "email": "jane@example.com",
+  "fullName": "Jane Doctor",
+  "age": 32,
   "country": "USA",
-  "bio": "My bio"
+  "bio": "Software engineer"
 }
 ```
 
-**Response (201 Created):**
-```json
-{
-  "success": true,
-  "message": "User profile created successfully",
-  "data": {
-    "userId": 11,
-    "username": "new_user",
-    ...
-  }
-}
+### Update a user
 ```
-
-**Response (400 Bad Request):**
-```json
-{
-  "success": false,
-  "message": "Missing required fields: username, email, fullName, country",
-  "data": null
-}
-```
-
----
-
-### 9. Update User
-```
-PUT /api/users/{userId}
+PUT /api/users/{id}
 Content-Type: application/json
 
 {
-  "username": "updated_username",
-  "email": "updated@example.com",
-  "fullName": "Updated Name",
-  "age": 30,
-  "country": "Canada",
-  "bio": "Updated bio"
+  "fullName": "Jane Smith",
+  "age": 33,
+  "bio": "Senior engineer now"
 }
 ```
 
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "User profile updated successfully",
-  "data": { ... }
-}
+### Activate a user
+```
+PATCH /api/users/{id}/activate
 ```
 
----
-
-### 10. Activate User
+### Deactivate a user
 ```
-PATCH /api/users/{userId}/activate
-```
-Activates a user profile.
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "User profile activated successfully",
-  "data": {
-    "userId": 5,
-    ...
-    "active": true
-  }
-}
+PATCH /api/users/{id}/deactivate
 ```
 
----
-
-### 11. Deactivate User
+### Delete a user
 ```
-PATCH /api/users/{userId}/deactivate
-```
-Deactivates a user profile.
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "User profile deactivated successfully",
-  "data": {
-    "userId": 5,
-    ...
-    "active": false
-  }
-}
+DELETE /api/users/{id}
 ```
 
----
+## Examples
 
-### 12. Delete User
-```
-DELETE /api/users/{userId}
-```
-Permanently deletes a user profile.
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "User profile deleted successfully",
-  "data": null
-}
-```
-
----
-
-## 📝 Sample Users (Pre-loaded)
-
-The API initializes with 10 diverse user profiles:
-
-| ID | Username | Full Name | Age | Country | Active |
-|:--:|----------|-----------|-----|---------|--------|
-| 1 | john_doe | John Doe | 28 | USA | Yes |
-| 2 | jane_smith | Jane Smith | 32 | Canada | Yes |
-| 3 | carlos_silva | Carlos Silva | 25 | Brazil | Yes |
-| 4 | emma_wilson | Emma Wilson | 29 | UK | Yes |
-| 5 | alex_mueller | Alex Mueller | 35 | Germany | No |
-| 6 | sophia_garcia | Sophia Garcia | 26 | Spain | Yes |
-| 7 | marco_rossi | Marco Rossi | 31 | Italy | Yes |
-| 8 | yuki_tanaka | Yuki Tanaka | 24 | Japan | Yes |
-| 9 | paris_kong | Paris Kong | 27 | Hong Kong | No |
-| 10 | anna_mueller | Anna Mueller | 30 | Germany | Yes |
-
----
-
-## ✅ Testing
-
-Comprehensive testing guide available in `TESTING_GUIDE.md`.
-
-**Test Coverage:**
-- ✅ All 12 endpoints
-- ✅ Username search
-- ✅ Country filtering
-- ✅ Age range filtering
-- ✅ Active/inactive filtering
-- ✅ User activation/deactivation
-- ✅ Error handling (400, 404)
-- ✅ CRUD operations
-- ✅ ApiResponse wrapping validation
-
----
-
-## 🔍 HTTP Status Codes Used
-
-| Code | Status | Usage |
-|------|--------|-------|
-| 200 | OK | Successful GET, PUT, PATCH, DELETE requests |
-| 201 | Created | Successful POST request |
-| 400 | Bad Request | Invalid input, missing fields, validation errors |
-| 404 | Not Found | User ID doesn't exist |
-
----
-
-## 🚀 Example Requests (using cURL)
-
-### Get all users
+Get all users:
 ```bash
 curl http://localhost:8080/api/users
 ```
 
-### Get user by ID
+Get user #3:
 ```bash
-curl http://localhost:8080/api/users/1
+curl http://localhost:8080/api/users/3
 ```
 
-### Search by username
+Find john_doe:
 ```bash
 curl http://localhost:8080/api/users/search/username/john_doe
 ```
 
-### Search by country
+Find everyone from USA:
 ```bash
 curl http://localhost:8080/api/users/search/country/USA
 ```
 
-### Search by age range
+Find users aged 25-30:
 ```bash
 curl "http://localhost:8080/api/users/search/age-range?minAge=25&maxAge=30"
 ```
 
-### Get active users
-```bash
-curl http://localhost:8080/api/users/search/active
-```
-
-### Create new user
+Create a new user:
 ```bash
 curl -X POST http://localhost:8080/api/users \
   -H "Content-Type: application/json" \
   -d '{
-    "username": "new_user",
-    "email": "new@example.com",
-    "fullName": "New User",
+    "username": "bob_builder",
+    "email": "bob@example.com",
+    "fullName": "Bob Builder",
     "age": 28,
-    "country": "France",
-    "bio": "New user bio"
+    "country": "Canada",
+    "bio": "DevOps engineer"
   }'
 ```
 
-### Update user
+Update user #2:
 ```bash
-curl -X PUT http://localhost:8080/api/users/1 \
+curl -X PUT http://localhost:8080/api/users/2 \
   -H "Content-Type: application/json" \
   -d '{
-    "fullName": "John Updated",
-    "age": 29,
+    "age": 33,
     "bio": "Updated bio"
   }'
 ```
 
-### Activate user
+Activate user #5:
 ```bash
 curl -X PATCH http://localhost:8080/api/users/5/activate
 ```
 
-### Deactivate user
+Deactivate user #1:
 ```bash
 curl -X PATCH http://localhost:8080/api/users/1/deactivate
 ```
 
-### Delete user
+Delete user #10:
 ```bash
 curl -X DELETE http://localhost:8080/api/users/10
 ```
 
----
+## Configuration
 
-## 📚 Technology Stack
-
-- **Framework:** Spring Boot 3.2.0
-- **Language:** Java 21
-- **Build Tool:** Maven
-- **Database:** In-memory (ArrayList) - easily replaceable with JPA
-- **Response Wrapping:** Custom ApiResponse<T> generic wrapper
-- **Annotations:** Lombok for boilerplate reduction
-
----
-
-## 🔧 Configuration
-
-### application.properties
+Runs on port 8080. To change it:
 
 ```properties
-spring.application.name=User Profile API
-server.port=8080
-spring.application.description=Comprehensive User Profile Management API
-logging.level.com.userprofile=DEBUG
+# In application.properties
+server.port=8081
 ```
 
-Modify `server.port` to run on a different port if needed.
+## Testing
 
----
+Use Postman or cURL. Check TESTING_GUIDE.md for more examples.
 
-## 📖 Documentation Files
+## What to know
 
-1. **README.md** - Project overview and API documentation (this file)
-2. **TESTING_GUIDE.md** - Detailed testing instructions with examples
-3. **SOLUTION.md** - Design patterns and implementation details
-4. **QUICKSTART.md** - Quick reference guide
-5. **pom.xml** - Maven dependencies and build configuration
+- Data lives in memory, resets on restart
+- Usernames must be unique
+- All responses are wrapped in ApiResponse<T>
+- Missing fields in POST return 400
+- Invalid IDs return 404
+- Email should look like email (basic validation)
+- Age and country are required
 
----
+## Deploying
 
-## 🎓 Key Features
+Build JAR:
 
-1. **Response Wrapping** - All responses wrapped in ApiResponse<T>
-2. **Advanced Search** - Search by username, country, age range
-3. **User Status Management** - Activate/deactivate users
-4. **Input Validation** - Email, age, required fields validation
-5. **Diverse Sample Data** - 10 users from different countries
-6. **User-Friendly Messages** - Clear, descriptive response messages
-7. **Generic API Response** - Type-safe response wrapper using generics
-8. **Error Handling** - Comprehensive error messages with status codes
+```bash
+mvn clean package
+```
 
----
+Run it:
 
-## 🔄 Future Enhancements
+```bash
+java -jar target/user-profile-api-1.0.0.jar
+```
 
-- Database integration (SQL/NoSQL)
-- User authentication and authorization
-- Email validation with verification
-- Password management
-- Profile picture uploads
-- User relationships/followers
-- Activity logging
-- Role-based access control
-- Unit and integration tests
+## Troubleshooting
 
----
+- Port 8080 in use? Change it in application.properties
+- Java 21 not installed? Install the latest LTS JDK
+- Maven not found? Install it or use mvnw
+- API not responding? Check the logs in console
 
-## 📞 Support
-
-For issues or questions, refer to:
-- TESTING_GUIDE.md for test examples
-- SOLUTION.md for architecture details
-- Application logs for debugging
-- Spring Boot documentation: https://spring.io/projects/spring-boot
-
----
-
-**Last Updated:** February 2026
-**Version:** 1.0.0
-**Points:** Bonus - User Profile API (20 Extra Points)
+Look at the controller code or SOLUTION.md if you get stuck.
