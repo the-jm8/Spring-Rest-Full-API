@@ -1,0 +1,3 @@
+com\task\controller\TaskController.class
+com\task\model\Task.class
+com\task\TaskApplication.class

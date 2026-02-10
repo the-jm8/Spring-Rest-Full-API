@@ -1,0 +1,3 @@
+com\product\model\Product.class
+com\product\controller\ProductController.class
+com\product\ProductApplication.class

@@ -1,0 +1,4 @@
+com\userprofile\UserProfileApplication.class
+com\userprofile\controller\UserProfileController.class
+com\userprofile\dto\ApiResponse.class
+com\userprofile\model\UserProfile.class
