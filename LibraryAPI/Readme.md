@@ -1,39 +1,3 @@
-# Library Book Management API
-
-This is a REST API for managing a library's book collection. Built with Spring Boot, it gives you everything you need to add, update, search, and manage books through a simple HTTP interface.
-
-## What's in the box?
-
-You get a fully functional API with:
-- Basic CRUD operations (Create, Read, Update, Delete)
-- Search and filtering for finding books
-- Proper HTTP status codes and error messages
-- Some pre-loaded sample data to play around with
-
-## Getting Started
-
-### What you need
-
-First, make sure you have Java 21 and Maven installed. If you don't, grab them from the official websites before continuing.
-
-### Building it
-
-Clone or download the project, then run:
-
-```bash
-cd LibraryAPI
-mvn clean install
-```
-
-This will download all dependencies and build the project. Grab a coffee, it takes a min.
-
-### Running the API
-
-```bash
-mvn spring-boot:run
-```
-
-You should see the app start up and listen on `http://localhost:8080`. That's it!
 
 ## Project Structure
 
